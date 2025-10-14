@@ -526,6 +526,12 @@ public class SSLIOSession implements IOSession, SessionBufferStatus, SocketAcces
                 } else {
                     if (status == Status.BUFFER_UNDERFLOW && this.endOfStream) {
                         throw new SSLException("Unable to decrypt incoming data due to unexpected end of stream");
+                    } else if (status == Status.CLOSED && this.sslEngine.isInboundDone()) {
+                        if (this.inEncrypted.hasData()) {
+                            // Clear leftover encrypted bytes to prevent loop spins after TLS shutdown
+                            inEncryptedBuf.clear();
+                            System.out.println("SSLIOSession: clear leftover encrypted bytes after TLS shutdown");
+                        }
                     }
                     break;
                 }
